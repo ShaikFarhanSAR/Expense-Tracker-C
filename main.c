@@ -67,6 +67,7 @@ int main() {
 
             case 6:
                 printf("\nOption selected: Total Expenses\n");
+                totalExpenses();
                 break;
 
             case 7:

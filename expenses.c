@@ -651,3 +651,53 @@ void deleteExpense(void) {
             break;
     }
 }
+
+
+void totalExpenses(void) {
+    FILE *fp;
+    struct Expense expense;
+    float total = 0.0f;
+    int count = 0;
+    int result;
+
+    printf("\n======== TOTAL EXPENSES ========\n");
+
+    fp = fopen("expenses.txt", "r");
+
+    if (fp == NULL) {
+        printf("\nError opening File (or) File doesn't exist...!!!");
+        return;
+    }
+
+    while ((result = fscanf(fp,
+        "Expense ID: %d\n"
+        "Description: %99[^\n]\n"
+        "Category: %49[^\n]\n"
+        "Amount: %f\n"
+        "Date: %10[^\n]\n"
+        "-----------------------------\n",
+        &expense.ExpID,
+        expense.description,
+        expense.category,
+        &expense.amount,
+        expense.date)) == 5) {
+
+        total += expense.amount;
+        count++;
+    }
+
+    fclose(fp);
+
+    if (result != EOF) {
+        printf("\nError: Invalid expense record found...!!!");
+        return;
+    }
+
+    if (count == 0) {
+        printf("\nNo expenses recorded yet...!!!");
+        return;
+    }
+
+    printf("\nTotal Number of Expenses: %d", count);
+    printf("\nTotal Amount Spent: Rs. %.2f\n", total);
+}

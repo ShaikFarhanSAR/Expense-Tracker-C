@@ -18,7 +18,7 @@ void displayExpense(void);
 void searchExpense(void);
 void editExpense(void);
 void deleteExpense(void);
-float totalExpenses(void);
+void totalExpenses(void);
 void categorySummary(void);
 void monthlySummary(void);
 
