@@ -72,10 +72,12 @@ int main() {
 
             case 7:
                 printf("\nOption selected: Category-wise Summary\n");
+                categorySummary();
                 break;
 
             case 8:
                 printf("\nOption selected: Monthly Summary\n");
+                monthlySummary();
                 break;
 
             case 9:

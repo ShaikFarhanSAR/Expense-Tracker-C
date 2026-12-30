@@ -701,3 +701,200 @@ void totalExpenses(void) {
     printf("\nTotal Number of Expenses: %d", count);
     printf("\nTotal Amount Spent: Rs. %.2f\n", total);
 }
+
+
+void categorySummary(void) {
+    FILE *fp;
+    struct Expense expense;
+
+    char categories[100][50];
+    float totals[100] = {0};
+    int counts[100] = {0};
+
+    int categoryCount = 0;
+    int found, result;
+
+    printf("\n======== CATEGORY SUMMARY ========\n");
+
+    fp = fopen("expenses.txt", "r");
+
+    if (fp == NULL) {
+        printf("\nError opening File (or) File doesn't exist...!!!");
+        return;
+    }
+
+    while ((result = fscanf(fp,
+        "Expense ID: %d\n"
+        "Description: %99[^\n]\n"
+        "Category: %49[^\n]\n"
+        "Amount: %f\n"
+        "Date: %10[^\n]\n"
+        "-----------------------------\n",
+        &expense.ExpID,
+        expense.description,
+        expense.category,
+        &expense.amount,
+        expense.date)) == 5) {
+
+        found = 0;
+
+        for (int i = 0; i < categoryCount; i++) {
+            if (strcmp(categories[i], expense.category) == 0) {
+                totals[i] += expense.amount;
+                counts[i]++;
+                found = 1;
+                break;
+            }
+        }
+
+        if (!found) {
+            if (categoryCount >= 100) {
+                fclose(fp);
+                printf("\nMaximum category limit exceeded...!!!");
+                return;
+            }
+
+            strcpy(categories[categoryCount], expense.category);
+            totals[categoryCount] = expense.amount;
+            counts[categoryCount] = 1;
+            categoryCount++;
+        }
+    }
+
+    fclose(fp);
+
+    if (result != EOF) {
+        printf("\nError: Invalid expense record found...!!!");
+        return;
+    }
+
+    if (categoryCount == 0) {
+        printf("\nNo expenses recorded yet...!!!");
+        return;
+    }
+
+    printf("\n%-20s %-15s %-15s\n",
+           "Category", "Count", "Total Amount");
+
+    printf("--------------------------------------------------\n");
+
+    for (int i = 0; i < categoryCount; i++) {
+        printf("%-20s %-15d Rs. %.2f\n",
+               categories[i], counts[i], totals[i]);
+    }
+}
+
+
+void monthlySummary(void) {
+    FILE *fp;
+    struct Expense expense;
+
+    int months[1000];
+    int years[1000];
+    int counts[1000] = {0};
+    float totals[1000] = {0};
+
+    int monthCount = 0;
+    int day, month, year;
+    int found, result;
+
+    printf("\n======== MONTHLY SUMMARY ========\n");
+
+    fp = fopen("expenses.txt", "r");
+
+    if (fp == NULL) {
+        printf("\nError opening File (or) File doesn't exist...!!!");
+        return;
+    }
+
+    while ((result = fscanf(fp,
+        "Expense ID: %d\n"
+        "Description: %99[^\n]\n"
+        "Category: %49[^\n]\n"
+        "Amount: %f\n"
+        "Date: %10[^\n]\n"
+        "-----------------------------\n",
+        &expense.ExpID,
+        expense.description,
+        expense.category,
+        &expense.amount,
+        expense.date)) == 5) {
+
+        int validDate = 1;
+
+        if (strlen(expense.date) != 10 ||
+            expense.date[2] != '-' ||
+            expense.date[5] != '-') {
+            validDate = 0;
+        }
+
+        if (validDate) {
+            for (int i = 0; i < 10; i++) {
+                if (i != 2 && i != 5 &&
+                    (expense.date[i] < '0' ||
+                     expense.date[i] > '9')) {
+                    validDate = 0;
+                    break;
+                }
+            }
+        }
+
+        if (!validDate ||
+            sscanf(expense.date, "%2d-%2d-%4d",
+                   &day, &month, &year) != 3 ||
+            year < 1 || month < 1 || month > 12 ||
+            day < 1 || day > 31) {
+
+            fclose(fp);
+            printf("\nInvalid date found: %s", expense.date);
+            return;
+        }
+
+        found = 0;
+
+        for (int i = 0; i < monthCount; i++) {
+            if (months[i] == month && years[i] == year) {
+                totals[i] += expense.amount;
+                counts[i]++;
+                found = 1;
+                break;
+            }
+        }
+
+        if (!found) {
+            if (monthCount >= 1000) {
+                fclose(fp);
+                printf("\nMaximum monthly record limit exceeded...!!!");
+                return;
+            }
+
+            months[monthCount] = month;
+            years[monthCount] = year;
+            totals[monthCount] = expense.amount;
+            counts[monthCount] = 1;
+            monthCount++;
+        }
+    }
+
+    fclose(fp);
+
+    if (result != EOF) {
+        printf("\nError: Invalid expense record found...!!!");
+        return;
+    }
+
+    if (monthCount == 0) {
+        printf("\nNo expenses recorded yet...!!!");
+        return;
+    }
+
+    printf("\n%-15s %-15s %-15s\n",
+           "Month-Year", "Count", "Total Amount");
+
+    printf("-----------------------------------------------\n");
+
+    for (int i = 0; i < monthCount; i++) {
+        printf("%02d-%04d       %-15d Rs. %.2f\n",
+               months[i], years[i], counts[i], totals[i]);
+    }
+}
