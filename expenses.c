@@ -7,7 +7,9 @@
 #include "expenses.h"
 
 static int readLine(char str[], int size);
+
 static int readInteger(int *value);
+
 static int readAmount(float *amount);
 
 
@@ -492,4 +494,160 @@ int readAmount(float *amount) {
 
     *amount = num;
     return 1;
+}
+
+
+void deleteExpense(void) {
+    int choice;
+
+    printf("\n======== DELETE EXPENSE ========\n");
+    printf("1. Delete a Specific Expense\n");
+    printf("2. Delete All Expenses\n");
+    printf("Enter your choice: ");
+
+    if (!readInteger(&choice)) {
+        printf("\nInvalid choice...!!!");
+        return;
+    }
+
+    FILE *fp;
+    fp = fopen("expenses.txt", "r");
+
+    if (fp == NULL) {
+        printf("\nError opening File (or) File doesn't exist...!!!");
+        return;
+    }
+
+    if (fgetc(fp) == EOF) {
+        printf("\nFile is empty...!!!");
+        fclose(fp);
+        return;
+    }
+
+    rewind(fp);
+
+    switch (choice) {
+
+        case 1: {
+            int target, found = 0;
+
+            printf("\nEnter ExpID to delete: ");
+
+            if (!readInteger(&target)) {
+                printf("\nInvalid Expense ID...!!!");
+                fclose(fp);
+                return;
+            }
+
+            FILE *temp;
+            temp = fopen("expenses.tmp", "w");
+
+            if (temp == NULL) {
+                printf("\nError creating temporary file...!!!");
+                fclose(fp);
+                return;
+            }
+
+            struct Expense expense;
+
+            while (fscanf(fp,
+                "Expense ID: %d\n"
+                "Description: %99[^\n]\n"
+                "Category: %49[^\n]\n"
+                "Amount: %f\n"
+                "Date: %10[^\n]\n"
+                "-----------------------------\n",
+                &expense.ExpID,
+                expense.description,
+                expense.category,
+                &expense.amount,
+                expense.date) == 5) {
+
+                if (expense.ExpID == target) {
+                    found = 1;
+                    continue;
+                }
+
+                fprintf(temp,
+                    "Expense ID: %d\n"
+                    "Description: %s\n"
+                    "Category: %s\n"
+                    "Amount: %.2f\n"
+                    "Date: %s\n"
+                    "-----------------------------\n",
+                    expense.ExpID,
+                    expense.description,
+                    expense.category,
+                    expense.amount,
+                    expense.date);
+            }
+
+            fclose(fp);
+            fclose(temp);
+
+            if (!found) {
+                printf("\nExpense with Expense ID %d not found...!!!", target);
+                remove("expenses.tmp");
+                return;
+            }
+
+            if (rename("expenses.txt", "expenses.bak") != 0) {
+                printf("\nError creating backup...!!!");
+                remove("expenses.tmp");
+                return;
+            }
+
+            if (rename("expenses.tmp", "expenses.txt") != 0) {
+                printf("\nError replacing expense file...!!!");
+                rename("expenses.bak", "expenses.txt");
+                return;
+            }
+
+            remove("expenses.bak");
+
+            printf("\nExpense deleted successfully...!!!");
+            break;
+        }
+
+        case 2: {
+            int confirm;
+
+            fclose(fp);
+
+            printf("\nAre you sure you want to delete ALL expenses?\n");
+            printf("1. Yes\n");
+            printf("2. No\n");
+            printf("Enter your choice: ");
+
+            if (!readInteger(&confirm)) {
+                printf("\nInvalid choice...!!!");
+                return;
+            }
+
+            if (confirm == 1) {
+                fp = fopen("expenses.txt", "w");
+
+                if (fp == NULL) {
+                    printf("\nError clearing expense file...!!!");
+                    return;
+                }
+
+                fclose(fp);
+                printf("\nAll expenses deleted successfully...!!!");
+            }
+            else if (confirm == 2) {
+                printf("\nDeletion cancelled...!!!");
+            }
+            else {
+                printf("\nInvalid choice...!!!");
+            }
+
+            break;
+        }
+
+        default:
+            fclose(fp);
+            printf("\nInvalid choice...!!!");
+            break;
+    }
 }

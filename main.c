@@ -62,6 +62,7 @@ int main() {
 
             case 5:
                 printf("\nOption selected: Delete Expenses\n");
+                deleteExpense();
                 break;
 
             case 6:
